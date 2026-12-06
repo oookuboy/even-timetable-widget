@@ -1,0 +1,42 @@
+name: timetable-widget
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: timetable-widget
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate next-trains JSON
+        env:
+          ODPT_CHALLENGE_KEY: ${{ secrets.ODPT_CHALLENGE_KEY }}
+        run: python widget/gen_otorii_up.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add widget/otorii-up.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "timetable widget: update next trains"
+            git push
+          fi
