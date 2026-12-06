@@ -22,6 +22,7 @@ Python 標準ライブラリのみ使用（urllib）。
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -119,8 +120,18 @@ def api_get(key, path, params):
     query["acl:consumerKey"] = key
     url = f"{API_BASE}/{path}?" + urllib.parse.urlencode(query)
     req = urllib.request.Request(url, headers={"Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=30) as res:
-        return json.loads(res.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            return json.loads(res.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        body = ""
+        try:
+            body = e.read().decode("utf-8", "replace")[:500]
+        except Exception:
+            pass
+        raise RuntimeError(
+            f"HTTP {e.code} path={path} params={params} body={body}"
+        ) from e
 
 
 def station_name(record):
