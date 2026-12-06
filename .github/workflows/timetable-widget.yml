@@ -1,3 +1,4 @@
+# Regenerates widget/otorii-up.json every 5 minutes from ODPT.
 name: timetable-widget
 
 on:
