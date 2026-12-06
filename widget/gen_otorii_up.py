@@ -152,7 +152,13 @@ def resolve_station_names(key, station_ids):
     ids = sorted(station_ids)
     if not ids:
         return names
-    records = api_get(key, "odpt:Station", {"owl:sameAs": ",".join(ids)})
+    # ODPT は owl:sameAs の OR 条件数に上限があるため10件ずつ分割する
+    # （20件で "too many OR condition" になった実績あり）
+    records = []
+    for i in range(0, len(ids), 10):
+        records.extend(
+            api_get(key, "odpt:Station", {"owl:sameAs": ",".join(ids[i:i + 10])})
+        )
     for rec in records:
         sid = rec.get("owl:sameAs")
         if sid:
