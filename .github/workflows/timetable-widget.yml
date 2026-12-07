@@ -1,9 +1,9 @@
-# Regenerates widget/otorii-up.json every 5 minutes from ODPT.
+# Regenerates widget/otorii-up.json every 15 minutes from ODPT.
 name: timetable-widget
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
